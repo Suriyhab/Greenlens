@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuietGreen Map – GreenLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F3EA;--card:#FFFFFF;--ink:#1B2333;--muted:#5C6470;--line:#E6E0D2;
+    --green:#1F7556;--green-soft:#E3F1E8;--teal:#1E5266;--teal-soft:#E3EEF3;
+    --maroon:#8C3034;--maroon-soft:#F7E4E1;--amber:#B97A12;--amber-soft:#FBF0D9;
+    --r:20px;--shadow:0 1px 2px rgba(27,35,51,.06),0 8px 24px rgba(27,35,51,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Jost,system-ui,sans-serif;font-size:17px;line-height:1.5}
+  a{color:var(--teal)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* top bar */
+  .topbar{background:#FFFFFF;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
+  .topbar img{height:46px;width:auto;display:block}
+  .topbar .meta{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);font-weight:600}
+  .pill{background:var(--green-soft);color:var(--green);border-radius:999px;padding:4px 12px;font-weight:700}
+  @media (max-width:560px){.topbar .meta .hide-s{display:none}.topbar img{height:36px}}
+
+  /* hero */
+  .hero{background:radial-gradient(1200px 400px at 85% -10%,#D5EBDD 0%,rgba(213,235,221,0) 60%),linear-gradient(180deg,#EEF6F0 0%,var(--bg) 100%);padding:40px 0 14px}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:center}
+  @media (max-width:900px){.hero-grid{grid-template-columns:1fr}}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.08em;font-size:13px;color:var(--green);background:#FFFFFF;border:1px solid #CFE3D5;border-radius:999px;padding:6px 14px}
+  .hero h1{margin:16px 0 10px;font-size:clamp(30px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+  .hero h1 em{font-style:normal;color:var(--green)}
+  .hero p{margin:0;color:var(--muted);max-width:560px;font-size:18px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;text-decoration:none;border-radius:14px;padding:12px 20px;min-height:48px}
+  .btn.primary{background:var(--green);color:#fff}
+  .btn.primary:hover{background:#185C41}
+  .btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--ink)}
+  .hero-img{position:relative}
+  .hero-img img{width:100%;height:auto;display:block;border-radius:26px;box-shadow:0 20px 50px rgba(27,35,51,.18)}
+  .hero-img .tag{position:absolute;left:18px;bottom:-16px;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:10px 14px;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center}
+  .hero-img .dot{width:10px;height:10px;border-radius:50%;background:var(--green)}
+
+  /* answer banner */
+  .answer{margin:44px 0 0;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:22px 26px;display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
+  @media (max-width:760px){.answer{grid-template-columns:1fr}}
+  .answer .badge{width:72px;height:72px;border-radius:50%;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800}
+  .answer .k{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--maroon)}
+  .answer .t{font-size:clamp(22px,2.6vw,30px);font-weight:700;line-height:1.2}
+  .answer .why{color:var(--muted);margin-top:4px}
+  .conf{min-width:230px}
+  .conf .lab{font-size:14px;color:var(--muted)}
+  .conf .meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0 4px}
+  .conf .meter span{display:block;height:100%;background:var(--green);border-radius:5px;transition:width .4s}
+  .conf .val{font-weight:700}
+
+  /* layout */
+  .grid{display:grid;gap:22px;grid-template-columns:340px minmax(0,1fr);margin:22px 0}
+  @media (max-width:960px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:22px}
+  h2{margin:0 0 4px;font-size:21px}
+  .sub{margin:0 0 16px;color:var(--muted);font-size:15px}
+
+  /* presets */
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+  .presets button{font:inherit;font-size:15px;font-weight:600;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 8px;min-height:48px;cursor:pointer;transition:.15s}
+  .presets button:hover{border-color:var(--teal)}
+  .presets button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+
+  /* sliders */
+  .ctl{padding:14px 0;border-top:1px solid var(--line)}
+  .ctl .top{display:flex;align-items:center;gap:12px}
+  .ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .ctl label{font-weight:700;display:block;line-height:1.2}
+  .ctl .hint{font-size:14px;color:var(--muted)}
+  .ctl output{margin-left:auto;font-weight:700;font-size:15px;background:var(--bg);border-radius:999px;padding:3px 12px;white-space:nowrap}
+  input[type=range]{width:100%;height:30px;margin:8px 0 0;accent-color:var(--teal);cursor:pointer}
+  .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:-4px}
+  details{margin-top:8px;border-top:1px solid var(--line);padding-top:12px}
+  summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;color:var(--teal)}
+  .toggle{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px;cursor:pointer}
+  .toggle input{width:22px;height:22px;accent-color:var(--maroon)}
+
+  /* map + detail */
+  .mapgrid{display:grid;grid-template-columns:1fr;gap:18px}
+  .detail{border-top:1px solid var(--line);padding-top:16px}
+  .detail .mets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  @media (max-width:760px){.detail .mets{grid-template-columns:1fr}}
+  .detail .metric{margin-top:12px}
+  .area-shape{cursor:pointer;transition:opacity .2s}
+  .area-shape:hover{opacity:.85}
+  .area-shape:focus{outline:none}
+  .area-shape:focus-visible{stroke:#1B2333;stroke-width:5}
+  .legend{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-top:10px}
+  .legend .ramp{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#F4E7D0,#D9A27E,#B4573F,#7A2025)}
+  .tip{font-size:13px;color:var(--muted);margin-top:6px}
+  .detail h3{margin:0;font-size:24px}
+  .detail .rank{display:inline-block;margin-top:4px;font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--maroon-soft);color:var(--maroon)}
+  .metric{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;margin-top:16px}
+  .metric .v{font-weight:700}
+  .metric .c{font-size:14px;color:var(--muted)}
+  .pbar{height:8px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}
+  .pbar span{display:block;height:100%;border-radius:4px;transition:width .4s}
+
+  /* ranking */
+  .rk{display:grid;grid-template-columns:30px 140px minmax(0,1fr) 48px;gap:12px;align-items:center;padding:8px 6px;border-radius:12px;cursor:pointer;border:0;background:none;width:100%;font:inherit;color:inherit;text-align:left;min-height:48px}
+  .rk:hover{background:var(--bg)}
+  .rk.sel{background:var(--teal-soft)}
+  .rk .n{font-weight:800;color:var(--muted)}
+  .rk .a{font-weight:600}
+  .rk .track{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+  .rk .fill{display:block;height:100%;border-radius:7px;background:var(--teal);transition:width .4s}
+  .rk.first .fill{background:var(--maroon)}
+  .rk .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+  @media (max-width:520px){.rk{grid-template-columns:24px 110px minmax(0,1fr) 40px;gap:8px}}
+
+  /* parks */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .filters button{font:inherit;font-size:14px;font-weight:600;border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;color:var(--ink)}
+  .filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .parks{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  .park{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .park .nm{font-weight:700;line-height:1.25}
+  .park .ar{font-size:14px;color:var(--muted)}
+  .park .stats{display:flex;gap:14px;font-size:14px}
+  .park .stats b{display:block;font-size:18px}
+  .db{height:8px;border-radius:4px;background:linear-gradient(90deg,#3E9A6A 0%,#D9C46A 60%,#C4583E 100%);position:relative;margin-top:4px}
+  .db i{position:absolute;top:-4px;width:4px;height:16px;background:var(--ink);border-radius:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px}
+  .q-yes{background:var(--green-soft);color:#185C41}.q-no{background:var(--maroon-soft);color:#7A2025}.q-na{background:#EFEBE1;color:#5C6470}
+  .t0{background:var(--teal-soft);color:var(--teal)}.t1{background:var(--amber-soft);color:#7A4F08}.t2{background:var(--maroon-soft);color:var(--maroon)}
+
+  /* how */
+  .how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:6px}
+  @media (max-width:860px){.how{grid-template-columns:1fr 1fr}}
+  .how div{background:var(--bg);border-radius:16px;padding:16px}
+  .how .num{width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+  .how p{margin:0;font-size:15px}
+  footer{color:var(--muted);font-size:14px;padding:6px 0 40px}
+
+  .gmap{margin-top:30px;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:22px}
+  .gmap-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:14px}
+  .gmap-head h2{margin:0}
+  .gmap select{font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;min-height:46px;min-width:260px;color:var(--ink)}
+  .gmap iframe{width:100%;height:440px;border:0;border-radius:16px;display:block;background:#EEF0E8}
+  @media (max-width:600px){.gmap iframe{height:340px}}
+  .gfall{border-radius:16px;background:linear-gradient(135deg,#E3F1E8,#E3EEF3);padding:26px;display:grid;gap:16px}
+  .gfall p{margin:0;color:var(--muted)}
+  .glinks{display:flex;flex-wrap:wrap;gap:8px}
+  .glinks a{font-size:14px;font-weight:600;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+  .glinks a:hover{border-color:var(--ink)}
+  .gbtn{justify-self:start}
+
+  .topbar .wrap{gap:24px}
+  .mainnav{display:flex;gap:4px;margin-left:auto}
+  .mainnav a{text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:10px 12px;border-radius:10px}
+  .mainnav a:hover{background:var(--bg)}
+  @media (max-width:900px){.mainnav{display:none}}
+  .topbar .meta{margin-left:0}
+  .hero2{position:relative;min-height:560px;display:flex;align-items:center;color:#fff;
+    background:linear-gradient(90deg,rgba(14,32,26,.96) 0%,rgba(14,32,26,.90) 38%,rgba(14,32,26,.45) 62%,rgba(14,32,26,.05) 100%),url("hero-dublin.jpg") 75% center/cover no-repeat}
+  .hero2-in{padding:70px 20px 110px}
+  .eyebrow2{font-size:13px;font-weight:700;letter-spacing:.14em;color:#BFE6CC}
+  .hero2 h1{font-size:clamp(34px,5vw,60px);line-height:1.04;letter-spacing:-.02em;margin:14px 0 14px;max-width:700px;text-wrap:balance}
+  .hero2 h1 em{font-style:normal;color:#9EE0B5}
+  .hero2 p{font-size:19px;max-width:560px;margin:0;color:#E4EEE8}
+  .btn.light{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.6)}
+  .btn.light:hover{background:#fff;color:var(--ink)}
+  .stats{position:relative;margin-top:-64px;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border-radius:22px;box-shadow:0 18px 44px rgba(27,35,51,.14);overflow:hidden}
+  .stats div{padding:22px 24px;border-right:1px solid var(--line)}
+  .stats div:last-child{border-right:0}
+  .stats b{display:block;font-size:34px;font-weight:800;color:var(--green);line-height:1.1}
+  .stats span{font-size:14px;color:var(--muted);line-height:1.35;display:block;margin-top:4px}
+  @media (max-width:860px){.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(2){border-right:0}.stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+  .srcbar{text-align:center;font-size:14px;color:var(--muted);margin:18px 0 0}
+  .foot{background:#13261F;color:#C9D6CF;margin-top:40px}
+  .foot-grid{max-width:1180px;margin:0 auto;padding:44px 20px 26px;display:grid;grid-template-columns:1.4fr 1fr 1.2fr 1.3fr;gap:30px}
+  @media (max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}}
+  .foot h4{margin:0 0 10px;color:#fff;font-size:15px}
+  .foot a,.foot span{display:block;color:#C9D6CF;text-decoration:none;font-size:14px;margin-bottom:6px}
+  .foot a:hover{color:#fff}
+  .foot p{margin:12px 0 0;font-weight:700;color:#9EE0B5}
+  .foot-base{border-top:1px solid #2A3F37;max-width:1180px;margin:0 auto;padding:16px 20px 26px;font-size:13px;color:#8FA59A}
+  .gmap{margin-top:34px}
+
+  .budget-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px;margin-top:6px}
+  @media (max-width:860px){.budget-grid{grid-template-columns:1fr}}
+  .k2{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--green);margin-bottom:6px}
+  .imp{background:var(--bg);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+  .imp b{display:block;font-size:24px;line-height:1.15}
+  .imp span{font-size:14px;color:var(--muted)}
+
+  /* tabs */
+  .tabs{display:flex;gap:8px;background:#fff;border-radius:16px;padding:6px;box-shadow:var(--shadow);margin:26px 0 0;width:max-content;max-width:100%;flex-wrap:wrap}
+  .tabs button{font:inherit;font-weight:700;border:0;background:none;color:var(--muted);padding:10px 18px;border-radius:12px;min-height:46px;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+  .tabs button:not([aria-selected=true]):hover{background:var(--bg);color:var(--ink)}
+  [hidden]{display:none!important}
+  /* simulator */
+  .sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:22px}
+  @media (max-width:900px){.sim{grid-template-columns:1fr}}
+  .seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+  .seg button{font:inherit;font-size:14px;font-weight:600;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer}
+  .seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+  .ba{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin-top:16px}
+  .ba .box{background:var(--bg);border-radius:16px;padding:14px 16px;text-align:center}
+  .ba .box .l{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.06em}
+  .ba .box .big{font-size:34px;font-weight:800;line-height:1.1}
+  .ba .box .s{font-size:14px;color:var(--muted)}
+  .ba .arrow{font-size:28px;color:var(--muted)}
+  .verdict{margin-top:14px;padding:12px 16px;border-radius:14px;font-weight:600}
+  .verdict.good{background:var(--green-soft);color:#185C41}
+  .verdict.meh{background:var(--amber-soft);color:#7A4F08}
+  .gap{display:grid;grid-template-columns:130px minmax(0,1fr) 120px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+  .gap:last-child{border-bottom:0}
+  .gap .nm{font-weight:600}
+  .gap .trk{position:relative;height:14px;background:var(--line);border-radius:7px}
+  .gap .trk span{position:absolute;inset:0 auto 0 0;border-radius:7px}
+  .gap .trk i{position:absolute;top:-5px;width:3px;height:24px;background:var(--ink);border-radius:2px}
+  .gap .need{text-align:right;font-weight:700;font-size:15px}
+  .gap .need.ok{color:var(--green)}
+  @media (max-width:520px){.gap{grid-template-columns:100px minmax(0,1fr) 92px;gap:8px}}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .actions button{font:inherit;font-weight:700;border-radius:12px;padding:10px 16px;min-height:46px;cursor:pointer;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+  .actions button:hover{background:var(--ink);color:#fff}
+  .copied{font-size:14px;color:var(--green);font-weight:600;align-self:center}
+  /* resident */
+  .areas-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:8px 0 22px}
+  .areas-pick button{font:inherit;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px;cursor:pointer;color:var(--ink);min-height:48px}
+  .areas-pick button b{display:block;font-size:17px}
+  .areas-pick button span{font-size:13px;color:var(--muted)}
+  .areas-pick button[aria-pressed=true]{border-color:var(--green);background:var(--green-soft)}
+  .best{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}
+  @media (max-width:760px){.best{grid-template-columns:1fr}}
+  .best .b{border-radius:16px;padding:16px;background:var(--bg)}
+  .best .b .l{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--green)}
+  .best .b .n{font-size:20px;font-weight:700;line-height:1.2;margin-top:4px}
+  .best .b .s{font-size:14px;color:var(--muted)}
+  .note{background:var(--teal-soft);border-radius:14px;padding:12px 16px;font-size:15px;margin-top:16px}
+  .layer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}
+  .layer button{font:inherit;font-size:13px;font-weight:700;border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;min-height:34px;cursor:pointer;color:var(--ink)}
+  .layer button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .nramp{width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,#2F8F5B,#D9C46A,#C4583E)}
+  .stars{color:#B97A12;font-weight:700;font-size:14px}
+  .fb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:22px}
+  @media (max-width:900px){.fb{grid-template-columns:1fr}}
+  .fb select{font:inherit;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;min-height:48px;color:var(--ink)}
+  .rate{margin-top:14px}
+  .rate .lbl{font-weight:700;display:flex;justify-content:space-between}
+  .rate .lbl span{font-weight:500;color:var(--muted);font-size:14px}
+  .rate .btns{display:flex;gap:6px;margin-top:6px}
+  .rate .btns button{font:inherit;font-weight:700;width:48px;height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+  .rate .btns button[aria-pressed=true]{background:#B97A12;border-color:#B97A12;color:#fff}
+  .submit{margin-top:18px;font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 22px;min-height:48px;background:var(--green);color:#fff;cursor:pointer}
+  .submit:disabled{background:#AFC7B9;cursor:not-allowed}
+  .status{font-size:14px;margin-top:10px;color:var(--muted)}
+  .rlist .row{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,70px) 50px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .rlist .row.h{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+  .rlist .row span:not(:first-child){text-align:center}
+  @media (max-width:520px){.rlist .row{grid-template-columns:minmax(0,1fr) repeat(3,46px) 34px;font-size:13px}}
+  .empty{color:var(--muted);font-size:15px;padding:14px 0}
+  .card{transition:box-shadow .25s, transform .25s}
+  .card:hover{box-shadow:0 2px 4px rgba(27,35,51,.06),0 14px 34px rgba(27,35,51,.10)}
+  .flash{animation:flash 1.6s ease}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(31,117,86,.55)}40%{box-shadow:0 0 0 10px rgba(31,117,86,.15)}100%{box-shadow:var(--shadow)}}
+  .presentBtn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;min-height:44px;background:var(--ink);color:#fff;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+  .presentBtn:hover{background:#2C3850}
+  .tour{position:fixed;right:20px;bottom:20px;width:min(440px,calc(100vw - 40px));background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(27,35,51,.28);z-index:20;padding:22px 24px 18px;border-top:6px solid var(--green)}
+  .tour .step{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--green)}
+  .tour h3{margin:6px 0 8px;font-size:24px;line-height:1.15}
+  .tour p{margin:0;color:#3C4552;font-size:16px}
+  .tour .big{font-size:40px;font-weight:800;color:var(--maroon);line-height:1.1;margin:10px 0 2px}
+  .tour .dots{display:flex;gap:6px;margin:16px 0 12px}
+  .tour .dots span{width:22px;height:5px;border-radius:3px;background:var(--line)}
+  .tour .dots span.on{background:var(--green)}
+  .tour .nav{display:flex;justify-content:space-between;gap:8px}
+  .tour .nav button{font:inherit;font-weight:700;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink)}
+  .tour .nav button.next{background:var(--green);border-color:var(--green);color:#fff}
+  .tour .x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:var(--bg);cursor:pointer;font-size:20px;color:var(--ink)}
+  .tour .keys{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+  .quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 0}
+  @media (max-width:760px){.quick{grid-template-columns:1fr}}
+  .quick div{background:#fff;border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow)}
+  .quick .n{width:34px;height:34px;border-radius:50%;background:var(--green-soft);color:var(--green);font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .quick b{display:block;line-height:1.2}
+  .quick span.s{font-size:14px;color:var(--muted)}
+  .jump{position:sticky;top:72px;z-index:4;background:rgba(246,243,234,.92);backdrop-filter:blur(6px);padding:10px 0;margin:10px 0 0;display:flex;gap:8px;overflow-x:auto}
+  .jump a{flex-shrink:0;text-decoration:none;font-weight:600;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center}
+  .jump a:hover{border-color:var(--ink)}
+  h2 .hi{display:inline-flex;width:30px;height:30px;border-radius:9px;align-items:center;justify-content:center;vertical-align:-6px;margin-right:8px}
+  .more{font:inherit;font-weight:700;margin-top:14px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}
+  .more:hover{border-color:var(--ink)}
+  .totop{position:fixed;left:20px;bottom:20px;width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:20px;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s;z-index:6}
+  .totop.show{opacity:1;pointer-events:auto}
+  details.howd > summary{font-size:21px;color:var(--ink);min-height:44px;list-style:none}
+  details.howd > summary::-webkit-details-marker{display:none}
+  details.howd > summary::after{content:"＋";margin-left:auto;color:var(--muted);font-weight:400}
+  details.howd[open] > summary::after{content:"－"}
+  section[id],div[id=simWrap]{scroll-margin-top:140px}
+  .resp{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:26px}
+  @media (max-width:900px){.resp{grid-template-columns:1fr}}
+  .cost{background:var(--amber-soft);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+  .cost .n{font-size:30px;font-weight:800;color:#7A4F08;line-height:1.1}
+  .cost .l{font-weight:700}
+  .cost .s{font-size:14px;color:var(--muted)}
+  .risk{display:grid;grid-template-columns:150px 28px minmax(0,1fr);gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+  .risk:last-child{border-bottom:0}
+  .risk .r{background:var(--maroon-soft);color:var(--maroon);font-weight:700;border-radius:10px;padding:6px 10px;font-size:15px}
+  .risk .a{color:var(--muted);font-size:20px;text-align:center;padding-top:4px}
+  .risk .m b{display:block}
+  .risk .m span{font-size:14px;color:var(--muted)}
+  @media (max-width:520px){.risk{grid-template-columns:1fr}.risk .a{display:none}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="#top" aria-label="GreenLens home"><img src="logo.png" alt="GreenLens"></a>
+    <nav class="mainnav" aria-label="Main">
+      <a href="#mapsec">Parks map</a>
+      <a href="#planner" data-go="planner">For planners</a>
+      <a href="#resident" data-go="resident">For residents</a>
+      <a href="#respCard" data-go="planner">Costs &amp; risks</a>
+      <a href="#how">How it works</a>
+    </nav>
+    <div class="meta"><button type="button" class="presentBtn" id="presentBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Present</button></div>
+  </div>
+</header>
+
+<section class="hero2" id="top">
+  <div class="wrap hero2-in">
+    <span class="eyebrow2">DUBLIN CITY · AI-SUPPORTED PLANNING</span>
+    <h1>Find where Dublin needs <em>quiet green space</em> most.</h1>
+    <p>QuietGreen Map combines park space, crowding, noise and resident feedback into one transparent priority score, so planners can invest where it matters and residents can find calm nearby.</p>
+    <div class="hero-cta">
+      <a class="btn primary" href="#planner" data-go="planner">Explore as a planner</a>
+      <a class="btn light" href="#resident" data-go="resident">Find a quiet park</a>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="stats" aria-label="Key figures">
+    <div><b>0.18 ha</b><span>of park per 1,000 people in Central Dublin, against a 2.5 ha target</span></div>
+    <div><b>39.6%</b><span>of Dublin City residents live with road noise of 55 dB or more</span></div>
+    <div><b>19</b><span>quiet parks analysed for noise, size and nearby population</span></div>
+    <div><b id="statConf">97%</b><span>of 10,000 random weightings agree on the top-priority area</span></div>
+  </div>
+  <div class="srcbar">Built on open data from <strong>Dublin City Council</strong>: Parks Strategy · Census 2016 population · Round 4 strategic noise mapping</div>
+</div>
+
+<section class="hero" style="padding-top:0;background:none">
+  <div class="wrap">
+    <section class="gmap" id="mapsec" aria-labelledby="gmap-h">
+      <div class="gmap-head">
+        <div><h2 id="gmap-h">Dublin’s parks on Google Maps</h2><p class="sub" style="margin:4px 0 0">Zoom, pan and pick a park to see exactly where it is.</p></div>
+        <div><label for="gmapPick" class="sr" style="position:absolute;left:-9999px">Show a park</label><select id="gmapPick"></select></div>
+      </div>
+      <div id="gmapBox"></div>
+    </section>
+
+    <div class="answer" id="answerBox" aria-live="polite">
+      <div class="badge">1</div>
+      <div>
+        <div class="k">TOP PRIORITY RIGHT NOW</div>
+        <div class="t" id="ansTitle"></div>
+        <div class="why" id="ansWhy"></div>
+      </div>
+      <div class="conf">
+        <div class="lab">How sure is the AI?</div>
+        <div class="meter"><span id="confBar"></span></div>
+        <div class="val" id="confTxt"></div>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" id="tab-planner" aria-controls="planner" data-tab="planner">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path></svg>Planner</button>
+      <button role="tab" id="tab-resident" aria-controls="resident" data-tab="resident">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Resident</button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+<!-- ================= PLANNER ================= -->
+<div id="planner" role="tabpanel" aria-labelledby="tab-planner">
+  <div class="quick">
+    <div><span class="n">1</span><span><b>Choose what matters</b><span class="s">pick a preset or move the sliders</span></span></div>
+    <div><span class="n">2</span><span><b>Tap an area</b><span class="s">see why it ranks where it does</span></span></div>
+    <div><span class="n">3</span><span><b>Test a new park</b><span class="s">see how the ranking changes</span></span></div>
+  </div>
+  <nav class="jump" aria-label="Jump to section">
+    <a href="#explore">Map &amp; ranking</a><a href="#simWrap">What-if</a><a href="#budgetCard">Budget planner</a><a href="#respCard">Costs &amp; risks</a><a href="#accCard">Accessibility</a><a href="#parksCard">Parks</a><a href="#how">How it works</a>
+  </nav>
+  <div class="grid">
+    <section class="card" aria-labelledby="ctl-h">
+      <h2 id="ctl-h">What matters most?</h2>
+      <p class="sub">Pick a starting point, then fine-tune.</p>
+      <div class="presets" role="group" aria-label="Presets">
+        <button type="button" data-p="50,50,50">Balanced</button>
+        <button type="button" data-p="20,20,60">Quiet first</button>
+        <button type="button" data-p="60,20,20">Park space first</button>
+        <button type="button" data-p="20,60,20">Crowding first</button>
+      </div>
+      <div class="ctl">
+        <div class="top"><span class="ico" style="background:var(--green-soft)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F7556" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-6"></path><path d="M12 16c-4 0-7-3-7-6.5S8 3 12 2c4 1 7 4 7 7.5S16 16 12 16z"></path></svg></span>
+          <div><label for="w1">Park space</label><div class="hint">too little park per person</div></div><output id="o1" for="w1"></output></div>
+        <input type="range" id="w1" min="0" max="100" value="50"><div class="scale"><span>matters less</span><span>matters more</span></div>
+      </div>
+      <div class="ctl">
+        <div class="top"><span class="ico" style="background:var(--amber-soft)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7A4F08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"></circle><circle cx="17" cy="9" r="2.5"></circle><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14 20c0-2.5 1.5-4.5 3.5-4.5S21 17.5 21 20"></path></svg></span>
+          <div><label for="w2">Crowding</label><div class="hint">many people living close together</div></div><output id="o2" for="w2"></output></div>
+        <input type="range" id="w2" min="0" max="100" value="50"><div class="scale"><span>matters less</span><span>matters more</span></div>
+      </div>
+      <div class="ctl">
+        <div class="top"><span class="ico" style="background:var(--teal-soft)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E5266" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"></path><path d="M16 9l5 6M21 9l-5 6"></path></svg></span>
+          <div><label for="w3">Quiet parks</label><div class="hint">too few calm green places nearby</div></div><output id="o3" for="w3"></output></div>
+        <input type="range" id="w3" min="0" max="100" value="50"><div class="scale"><span>matters less</span><span>matters more</span></div>
+      </div>
+      <details>
+        <summary>Advanced settings</summary>
+        <div class="ctl" style="border-top:0">
+          <div class="top"><div><label for="thr">Quiet limit</label><div class="hint">a park is “quiet” below this noise level (Dublin uses 55 dB)</div></div><output id="othr" for="thr"></output></div>
+          <input type="range" id="thr" min="45" max="56" value="55"><div class="scale"><span>stricter</span><span>looser</span></div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="phx"> Count Phoenix Park in Central</label>
+        <div class="hint" style="font-size:14px;color:var(--muted)">Phoenix Park is run by the OPW, not the city council, so it’s left out by default.</div>
+      </details>
+    </section>
+
+    <div style="display:grid;gap:22px;min-width:0">
+      <section class="card" aria-labelledby="map-h">
+        <div class="mapgrid">
+          <div>
+            <h2 id="map-h"><span class="hi" style="background:var(--maroon-soft)" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C3034" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg></span>Need map</h2>
+            <p class="sub">Darker zone = greater need. Tap a zone for details.</p>
+            <svg viewBox="0 0 600 370" role="group" aria-label="Map of Dublin City showing the five council areas shaded by need, and parks coloured by noise" style="width:100%;height:auto;display:block;border-radius:16px;background:#EEF0E8">
+              <defs>
+                <pattern id="water" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#CFE3EE"></rect><path d="M0 8 L8 0" stroke="#C3DAE7" stroke-width="1"></path></pattern>
+                <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"></feGaussianBlur></filter>
+              </defs>
+              <rect width="600" height="370" fill="#F2EFE6"></rect>
+              <g id="base"></g>
+              <g id="tiles"></g>
+              <g id="dots2"></g>
+              <g id="labels"></g>
+              <g font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#5C6470">
+                <g transform="translate(20,342)"><rect width="30.2" height="5" fill="#1B2333"></rect><rect x="30.2" width="30.2" height="5" fill="#FFFFFF" stroke="#1B2333" stroke-width="1"></rect><text x="0" y="-5">0</text><text x="56" y="-5">2 km</text></g>
+                <g transform="translate(575,30)"><path d="M0 -14 L6 6 L0 2 L-6 6 Z" fill="#1B2333"></path><text x="0" y="20" text-anchor="middle" font-weight="700" fill="#1B2333">N</text></g>
+                <text x="540" y="300" font-style="italic" fill="#4F7F99" font-size="13">Dublin Bay</text>
+              </g>
+            </svg>
+            <div class="legend"><span>low need</span><span class="ramp"></span><span>high need</span></div>
+            <div class="layer" style="margin-top:10px"><button type="button" id="layerBtn" aria-pressed="true">Parks &amp; noise layer</button><span>quiet</span><span class="nramp" aria-hidden="true"></span><span>noisy</span><span>· dot size = park size</span></div>
+            <div class="tip">Shaded zones show the 5 council areas around approximate centres; park positions are approximate.</div>
+          </div>
+          <div class="detail" id="detail" aria-live="polite"></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="rank-h">
+        <h2 id="rank-h"><span class="hi" style="background:var(--teal-soft)" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E5266" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"></path></svg></span>Ranking</h2>
+        <p class="sub">Need score from 0 (low) to 1 (high), using your weights.</p>
+        <div id="ranking"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="sim" id="simWrap">
+    <section class="card" aria-labelledby="sim-h">
+      <h2 id="sim-h"><span class="hi" style="background:var(--green-soft)" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F7556" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg></span>What if we add a park?</h2>
+      <p class="sub">Test a new park before anyone builds it. The score updates with your weights.</p>
+      <div style="font-weight:700">Where?</div>
+      <div class="seg" id="simArea" role="group" aria-label="Area for the new park"></div>
+      <div class="ctl" style="border-top:0;padding-top:0">
+        <div class="top"><div><label for="simHa">Size of new park</label><div class="hint">1 hectare (ha) ≈ one rugby pitch. Ringsend Park is 14 ha, St Anne’s Park 123 ha.</div></div><output id="oSimHa" for="simHa"></output></div>
+        <input type="range" id="simHa" min="0" max="200" step="1" value="20">
+      </div>
+      <label class="toggle"><input type="checkbox" id="simQuiet" checked> Designed to be quiet (under the quiet limit)</label>
+      <div class="ba">
+        <div class="box"><div class="l">TODAY</div><div class="big" id="simBefore"></div><div class="s" id="simBeforeS"></div></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="box"><div class="l">WITH NEW PARK</div><div class="big" id="simAfter"></div><div class="s" id="simAfterS"></div></div>
+      </div>
+      <div class="verdict" id="simVerdict" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="gap-h">
+      <h2 id="gap-h"><span class="hi" style="background:var(--amber-soft)" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7A4F08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg></span>Gap to the council’s target</h2>
+      <p class="sub">Dublin City Council aims for 2.5–3.6 ha of park per 1,000 people. Hectares each area would need to reach 2.5:</p>
+      <div id="gaps"></div>
+      <div class="actions">
+        <button type="button" id="copyBtn">Copy summary</button>
+        <span class="copied" id="copied" aria-live="polite"></span>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" id="budgetCard" style="margin-top:22px" aria-labelledby="bud-h">
+    <h2 id="bud-h"><span class="hi" style="background:var(--green-soft)" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F7556" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z"></path></svg></span>AI budget planner</h2>
+    <p class="sub">You have a limited amount of land for new quiet parks. The AI hands it out 5 ha at a time, always to the area in greatest need, using your weights.</p>
+    <div class="ctl" style="border-top:0;padding-top:0;max-width:640px">
+      <div class="top"><div><label for="budHa">Total new park land</label><div class="hint">All of it designed to be quiet. 1 ha ≈ one rugby pitch.</div></div><output id="oBudHa" for="budHa"></output></div>
+      <input type="range" id="budHa" min="0" max="400" step="5" value="100">
+    </div>
+    <div class="budget-grid">
+      <div id="budPlan"></div>
+      <div id="budImpact"></div>
+    </div>
+  </section>
+
+  <section class="card" id="respCard" style="margin-top:22px" aria-labelledby="resp-h">
+    <h2 id="resp-h"><span class="hi" style="background:var(--maroon-soft)" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C3034" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path></svg></span>Responsible design: costs and risks</h2>
+    <p class="sub">What it would cost, what could go wrong, and how this tool already guards against it.</p>
+    <div class="resp">
+      <div>
+        <div class="cost"><div class="n">€10k–€25k</div><div class="l">Implementation</div><div class="s">building and deploying the tool</div></div>
+        <div class="cost"><div class="n">€0–€5k</div><div class="l">Data and updates</div><div class="s">open data plus maintenance</div></div>
+      </div>
+      <div>
+        <div class="risk"><span class="r">Data gaps</span><span class="a" aria-hidden="true">→</span><span class="m"><b>Gaps are shown, not hidden</b><span>Parks with missing data are flagged and left out of the scores; the limits are listed under How it works.</span></span></div>
+        <div class="risk"><span class="r">Model bias</span><span class="a" aria-hidden="true">→</span><span class="m"><b>Transparent, testable scoring</b><span>Every weight is visible and adjustable, and each result is rechecked against 10,000 random weightings.</span></span></div>
+        <div class="risk"><span class="r">Privacy</span><span class="a" aria-hidden="true">→</span><span class="m"><b>Aggregate data only</b><span>Council figures by area and park; resident ratings store only park, scores and time, with no names or locations.</span></span></div>
+        <div class="risk"><span class="r">Over-claiming AI</span><span class="a" aria-hidden="true">→</span><span class="m"><b>Honest confidence</b><span>A confidence meter, a Phoenix Park switch that shows how one data choice changes the answer, and a map labelled as schematic.</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="accCard" style="margin-top:22px" aria-labelledby="acc-h">
+    <h2 id="acc-h"><span class="hi" style="background:var(--amber-soft)" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7A4F08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"></circle><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"></path></svg></span>How many people share each park?</h2>
+    <p class="sub">People living within 1 km (roughly a 12–15 minute walk) for each hectare of park. Higher means the park is under more pressure.</p>
+    <div id="access"></div>
+    <button type="button" class="more" id="accMore"></button>
+  </section>
+
+  <section class="card" id="parksCard" style="margin-top:22px" aria-labelledby="parks-h">
+    <h2 id="parks-h"><span class="hi" style="background:var(--green-soft)" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F7556" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-6"></path><path d="M12 16c-4 0-7-3-7-6.5S8 3 12 2c4 1 7 4 7 7.5S16 16 12 16z"></path></svg></span>Quiet parks</h2>
+    <p class="sub">Noise level, size and how many people live within 1 km. The AI grouped parks into three types.</p>
+    <div class="filters" id="filters" role="group" aria-label="Filter parks by area"></div>
+    <div class="parks" id="parks"></div>
+    <button type="button" class="more" id="parksMore"></button>
+  </section>
+</div>
+
+<!-- ================= RESIDENT ================= -->
+<div id="resident" role="tabpanel" aria-labelledby="tab-resident" hidden>
+  <section class="card" style="margin-top:22px" aria-labelledby="res-h">
+    <h2 id="res-h">Find a quiet green space near you</h2>
+    <p class="sub">Which part of the city do you live in?</p>
+    <div class="areas-pick" id="resPick" role="group" aria-label="Your area"></div>
+    <div id="resOut" aria-live="polite"></div>
+  </section>
+
+  <div class="fb">
+    <section class="card" aria-labelledby="fb-h">
+      <h2 id="fb-h">Rate a park</h2>
+      <p class="sub">Your experience helps planners see what the numbers miss.</p>
+      <label for="fbPark" style="font-weight:700">Which park?</label>
+      <select id="fbPark"></select>
+      <div class="rate"><div class="lbl">Comfort <span>seating, safety, cleanliness</span></div><div class="btns" data-k="c" role="group" aria-label="Comfort rating"></div></div>
+      <div class="rate"><div class="lbl">Quietness <span>how calm it feels</span></div><div class="btns" data-k="q" role="group" aria-label="Quietness rating"></div></div>
+      <div class="rate"><div class="lbl">Enjoyment <span>would you go back?</span></div><div class="btns" data-k="e" role="group" aria-label="Enjoyment rating"></div></div>
+      <button type="button" class="submit" id="fbSend" disabled>Submit rating</button>
+      <div class="status" id="fbStatus" aria-live="polite"></div>
+    </section>
+    <section class="card" aria-labelledby="fbl-h">
+      <h2 id="fbl-h">What residents say</h2>
+      <p class="sub" id="fbMode">Average ratings out of 5.</p>
+      <div class="rlist" id="fbList"></div>
+    </section>
+  </div>
+</div>
+
+<section class="card" id="how" style="margin-top:22px">
+  <details class="howd">
+  <summary>How it works and data sources</summary>
+  <div class="how" style="margin-top:12px">
+    <div><div class="num">1</div><p><b>Collect.</b> Park area, population and land area for each council area, plus noise levels for 19 quiet parks.</p></div>
+    <div><div class="num">2</div><p><b>Compare.</b> Each measure is scaled from 0 to 1 across the five areas, so 1 means the greatest need.</p></div>
+    <div><div class="num">3</div><p><b>Score.</b> Your weights combine the three measures. The AI reruns 10,000 random weightings to test how sure it is.</p></div>
+    <div><div class="num">4</div><p><b>Group.</b> k-means clustering sorts parks into types by noise, size and nearby population.</p></div>
+  </div>
+  <p class="sub" style="margin:14px 0 0">Limits: no noise data for each area; population from Census 2016; 3 of 19 parks have missing data; area map is schematic.</p>
+  </details>
+</section>
+
+<footer class="foot">
+  <div class="foot-grid">
+    <div><img src="logo.png" alt="GreenLens" style="height:40px;width:auto;background:#fff;border-radius:8px;padding:4px 8px"><p>Map. Analyse. Green the Gap.</p></div>
+    <div><h4>Explore</h4><a href="#mapsec">Parks map</a><a href="#planner" data-go="planner">For planners</a><a href="#resident" data-go="resident">For residents</a><a href="#how">How it works</a></div>
+    <div><h4>Data</h4><a href="https://www.dublincity.ie/ga/node/7942">DCC Parks Strategy</a><a href="https://www.dublincity.ie/sites/default/files/2025-02/20250211-about-strategic-noise-maps-noise-action-plans.pdf">DCC Round 4 noise mapping</a></div>
+    <div><h4>Team GreenLens</h4><span>Sai Avanthika Krishnamoorthy</span><span>Suriyiha Babu</span><span>MEEN41490 AI in Engineering, UCD</span></div>
+  </div>
+  <div class="foot-base">© 2026 Team GreenLens · Student project · Park positions and area zones are approximate.</div>
+</footer>
+<button type="button" class="totop" id="toTop" aria-label="Back to top">↑</button>
+<div class="tour" id="tour" role="dialog" aria-modal="false" aria-labelledby="tourTitle" hidden></div>
+</main>
+
+<script>
+const AREAS = [
+  {id:"NW", name:"North West",    park:939.47, land:3196, pop:119886, eg:"e.g. Finglas, Ballymun, Cabra West"},
+  {id:"NC", name:"North Central", park:711.31, land:3294, pop:131445, eg:"e.g. Clontarf, Raheny, Artane"},
+  {id:"C",  name:"Central",       park:13.41,  land:960,  pop:72982,  eg:"e.g. city centre, Phibsborough, Stoneybatter"},
+  {id:"SC", name:"South Central", park:215.51, land:2003, pop:109065, eg:"e.g. Crumlin, Inchicore, the Liberties"},
+  {id:"SE", name:"South East",    park:142.53, land:2311, pop:121176, eg:"e.g. Rathmines, Ranelagh, Ringsend"},
+];
+const PARKS = [
+  ["C","Mount Bernard Park",56,2.5,20056,0],["C","Blessington Basin",48,1.8,39697,0],["C","Phoenix Park",48,680,53278,2],
+  ["C","National Botanic Gardens",47,19,22845,0],["C","Glasnevin Cemetery",37,null,null,null],
+  ["NC","North Bull Island",42,360,10781,1],["NC","St Annes Park",42,123,27630,1],["NC","Edenmore Park",46,10,23309,0],
+  ["NC","St Vincent's GAA Grounds",46,6.6,23802,0],["NC","Casino at Marino",49,2,20243,0],
+  ["NW","Johnstown Park",45,12,22547,0],["NW","Whiteacre Park",45,1,14305,0],
+  ["SE","Cabbage Garden",43,1,30110,0],["SE","Ranelagh Gardens",47,1,24022,0],["SE","Palmerston Park",50,2.5,18738,0],
+  ["SE","Eamonn Ceannt Park",48,17,31422,0],["SE","Ringsend Park",49,14,14688,0],
+  ["SC","The Lawns (Le Fanu Park)",52,null,17038,null],["SC","Irish National War Memorial Park",55,null,15425,null],
+];
+const TYPES = ["Small local park","Large quiet haven","Phoenix Park (one of a kind)"];
+const NEIGHB = {NW:["C","NC"], NC:["NW","C"], C:["NW","NC","SC","SE"], SC:["C","SE"], SE:["C","SC"]};
+const LL = (lon,lat) => [((lon+6.40)*0.597*3350), ((53.41-lat)*3350)];
+const CENTRE = {NW:[-6.290,53.393], NC:[-6.200,53.381], C:[-6.282,53.356], SC:[-6.322,53.330], SE:[-6.238,53.324]};
+const ZONE_R = {NW:62, NC:70, C:56, SC:62, SE:62};
+const TARGET_LO = 2.5, TARGET_HI = 3.6;
+// approximate schematic positions for the noise layer (not to scale)
+const GEO = { // approximate lon/lat of each park
+  "Johnstown Park":[-6.300,53.392],"Whiteacre Park":[-6.268,53.395],
+  "St Annes Park":[-6.178,53.372],"North Bull Island":[-6.150,53.373],"Edenmore Park":[-6.188,53.388],"St Vincent's GAA Grounds":[-6.230,53.367],"Casino at Marino":[-6.226,53.364],
+  "Mount Bernard Park":[-6.281,53.361],"Blessington Basin":[-6.271,53.356],"National Botanic Gardens":[-6.272,53.372],"Glasnevin Cemetery":[-6.278,53.369],"Phoenix Park":[-6.330,53.357],
+  "The Lawns (Le Fanu Park)":[-6.360,53.337],"Irish National War Memorial Park":[-6.315,53.344],
+  "Cabbage Garden":[-6.270,53.338],"Eamonn Ceannt Park":[-6.301,53.323],"Ranelagh Gardens":[-6.256,53.326],"Palmerston Park":[-6.261,53.319],"Ringsend Park":[-6.224,53.338],
+};
+const path = pts => pts.map((p,i)=>{const [x,y]=LL(p[0],p[1]); return (i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);}).join(" ");
+const BASE = `
+  <path d="${path([[-6.10,53.41],[-6.11,53.39],[-6.15,53.379],[-6.18,53.372],[-6.215,53.362],[-6.235,53.360],[-6.228,53.352],[-6.205,53.350],[-6.19,53.347],[-6.19,53.342],[-6.205,53.340],[-6.21,53.332],[-6.205,53.322],[-6.19,53.310],[-6.17,53.30],[-6.10,53.30]])} Z" fill="url(#water)"></path>
+  <path d="${path([[-6.10,53.41],[-6.11,53.39],[-6.15,53.379],[-6.18,53.372],[-6.215,53.362],[-6.235,53.360],[-6.228,53.352],[-6.205,53.350],[-6.19,53.347],[-6.19,53.342],[-6.205,53.340],[-6.21,53.332],[-6.205,53.322],[-6.19,53.310],[-6.17,53.30]])}" fill="none" stroke="#9FC3D6" stroke-width="1.5"></path>
+  <ellipse cx="${LL(-6.158,53.373)[0]}" cy="${LL(-6.158,53.373)[1]}" rx="58" ry="10" transform="rotate(-24 ${LL(-6.158,53.373)[0]} ${LL(-6.158,53.373)[1]})" fill="#DDE8CF" stroke="#B9CDA6"></ellipse>
+  <ellipse cx="${LL(-6.330,53.357)[0]}" cy="${LL(-6.330,53.357)[1]}" rx="44" ry="26" transform="rotate(-12 ${LL(-6.330,53.357)[0]} ${LL(-6.330,53.357)[1]})" fill="#DCE9D2" stroke="#BFD4AF"></ellipse>
+  <text x="${LL(-6.338,53.364)[0]}" y="${LL(-6.338,53.364)[1]}" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10" fill="#5E7F55" text-anchor="middle">Phoenix Park</text>
+  <path d="${path([[-6.40,53.348],[-6.36,53.347],[-6.33,53.346],[-6.31,53.346],[-6.29,53.346],[-6.275,53.3465],[-6.259,53.347],[-6.245,53.3465],[-6.23,53.346],[-6.205,53.345],[-6.19,53.344]])}" fill="none" stroke="#7FB3CF" stroke-width="5" stroke-linecap="round"></path>
+  <path d="${path([[-6.33,53.374],[-6.305,53.368],[-6.29,53.364],[-6.273,53.360],[-6.255,53.360],[-6.245,53.354],[-6.24,53.349]])}" fill="none" stroke="#9CC6DB" stroke-width="2" stroke-dasharray="1 0"></path>
+  <path d="${path([[-6.34,53.336],[-6.32,53.338],[-6.30,53.334],[-6.29,53.331],[-6.275,53.330],[-6.265,53.331],[-6.252,53.333],[-6.243,53.337],[-6.238,53.340]])}" fill="none" stroke="#9CC6DB" stroke-width="2"></path>
+  <text x="${LL(-6.300,53.3485)[0]}" y="${LL(-6.300,53.3485)[1]}" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10" font-style="italic" fill="#4F7F99">River Liffey</text>
+  <text x="${LL(-6.300,53.3635)[0]}" y="${LL(-6.300,53.3635)[1]}" font-family="Jost, Helvetica, Arial, sans-serif" font-size="9" font-style="italic" fill="#6F97AD">Royal Canal</text>
+  <text x="${LL(-6.300,53.3305)[0]}" y="${LL(-6.300,53.3305)[1]}" font-family="Jost, Helvetica, Arial, sans-serif" font-size="9" font-style="italic" fill="#6F97AD">Grand Canal</text>
+  <circle cx="${LL(-6.260,53.3495)[0]}" cy="${LL(-6.260,53.3495)[1]}" r="3" fill="#1B2333"></circle>
+  <text x="${LL(-6.258,53.3515)[0]+5}" y="${LL(-6.258,53.3515)[1]}" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#1B2333">City centre</text>`;
+function noiseCol(db){
+  const t=Math.min(1,Math.max(0,(db-40)/(56-40)));
+  const a=[47,143,91], b=[217,196,106], c=[196,88,62];
+  const m=t<.5?a.map((v,i)=>v+(b[i]-v)*t*2):b.map((v,i)=>v+(c[i]-v)*(t-.5)*2);
+  return `rgb(${m.map(Math.round)})`;
+}
+let accAll=false, parksAll=false, showDots=true, RATINGS=[], ratingsShared=false, dbRef=null, fbPick={c:0,q:0,e:0};
+const CITY_PARK_PER_1000 = 2022.23/554554*1000;
+const $ = id => document.getElementById(id);
+const els = {w1:$("w1"),w2:$("w2"),w3:$("w3"),thr:$("thr"),phx:$("phx")};
+const minmax = a => { const lo=Math.min(...a), hi=Math.max(...a); return a.map(v => hi===lo ? 0 : (v-lo)/(hi-lo)); };
+const fmt = (v,d=2) => v.toLocaleString("en-IE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const areaName = id => AREAS.find(a=>a.id===id).name;
+let selected=null, parkFilter="all", lastKey="", lastRob=null, simArea="C", resArea=null, lastSummary="";
+
+function measures(thr, phx, extra){
+  const quiet={}, park={}; AREAS.forEach(a=>{quiet[a.id]=0; park[a.id]=a.park;});
+  PARKS.forEach(([ar,name,db,ha])=>{
+    if(ha==null || db>=thr) return;
+    if(name==="Phoenix Park" && !phx) return;
+    quiet[ar]+=ha;
+  });
+  if(extra && extra.ha>0){ park[extra.area]+=extra.ha; if(extra.quiet) quiet[extra.area]+=extra.ha; }
+  const parkPer=AREAS.map(a=>park[a.id]/a.pop*1000), dens=AREAS.map(a=>a.pop/a.land), quietPer=AREAS.map(a=>quiet[a.id]/a.pop*1000);
+  const n1=minmax(parkPer).map(v=>1-v), n2=minmax(dens), n3=minmax(quietPer).map(v=>1-v);
+  return {parkPer,dens,quietPer,M:AREAS.map((a,i)=>[n1[i],n2[i],n3[i]])};
+}
+const score = (M,w) => M.map(r=>r[0]*w[0]+r[1]*w[1]+r[2]*w[2]);
+const sc0Top = sc => sc.indexOf(Math.max(...sc));
+const rankOf = (scores,i) => scores.filter(s=>s>scores[i]).length+1;
+function shade(t){
+  const s=[[244,231,208],[217,162,126],[180,87,63],[122,32,37]];
+  const x=Math.min(.999,Math.max(0,t))*(s.length-1), i=Math.floor(x), f=x-i;
+  return `rgb(${s[i].map((v,k)=>Math.round(v+(s[i+1][k]-v)*f))})`;
+}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function robust(M){ // 10,000 random weightings, fixed seed so results are repeatable
+  const rnd=mulberry32(42), wins=new Array(M.length).fill(0), N=10000;
+  for(let s=0;s<N;s++){
+    const g=[0,0,0].map(()=>-Math.log(rnd()||1e-9)), t=g[0]+g[1]+g[2];
+    let best=0,bv=-1;
+    M.forEach((r,i)=>{const v=(r[0]*g[0]+r[1]*g[1]+r[2]*g[2])/t; if(v>bv){bv=v;best=i;}});
+    wins[best]++;
+  }
+  return wins.map(v=>v/N*100);
+}
+function weights(){
+  const raw=[+els.w1.value,+els.w2.value,+els.w3.value], tot=raw.reduce((a,b)=>a+b,0);
+  return {raw, w: tot===0 ? [1/3,1/3,1/3] : raw.map(v=>v/tot)};
+}
+
+function render(){
+  const {raw,w}=weights();
+  [$("o1"),$("o2"),$("o3")].forEach((o,i)=>o.value=Math.round(w[i]*100)+"%");
+  document.querySelectorAll(".presets button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.p===raw.join(",") ? "true":"false"));
+  const thr=+els.thr.value, phx=els.phx.checked; $("othr").value=thr+" dB";
+  const {parkPer,dens,quietPer,M}=measures(thr,phx);
+  const scores=score(M,w);
+  const order=scores.map((s,i)=>i).sort((a,b)=>scores[b]-scores[a]);
+  const top=order[0]; if(selected===null) selected=top;
+
+  // answer banner
+  const key=thr+"|"+phx;
+  if(key!==lastKey){ lastRob=robust(M); lastKey=key; }
+  $("ansTitle").textContent = `${AREAS[top].name} Dublin`;
+  const reasons=[];
+  if(M[top][0]>0.6) reasons.push(`only ${fmt(parkPer[top])} ha of park per 1,000 people (city average ${fmt(CITY_PARK_PER_1000)})`);
+  if(M[top][1]>0.6) reasons.push(`${Math.round(dens[top])} people per hectare`);
+  if(M[top][2]>0.6) reasons.push(quietPer[top]===0 ? "no quiet parks of known size" : `${fmt(quietPer[top])} ha of quiet park per 1,000 people`);
+  $("ansWhy").textContent = reasons.length ? "Why: "+reasons.join(" · ") : "Why: it scores highest across the three measures you chose.";
+  const rt=lastRob.map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0])[0], pct=Math.round(rt[0]);
+  $("confBar").style.width=pct+"%";
+  $("confTxt").textContent=`${AREAS[rt[1]].name} is #1 in ${pct}% of 10,000 random weightings`;
+  if(!thr||thr===55&&!phx) $("statConf").textContent=pct+"%";
+
+  // map
+  $("base").innerHTML = BASE;
+  $("tiles").innerHTML = AREAS.map((a,i)=>{
+    const [x,y]=LL(...CENTRE[a.id]), r=ZONE_R[a.id], rk=order.indexOf(i)+1;
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${shade(scores[i])}" opacity=".62" filter="url(#soft)" pointer-events="none"></circle>
+      <circle class="area-shape" data-i="${i}" tabindex="0" role="button" aria-label="${a.name}, rank ${rk}, need ${fmt(scores[i])}" cx="${x}" cy="${y}" r="${r-8}" fill="transparent" stroke="${i===selected?"#1B2333":"none"}" stroke-width="2.5" stroke-dasharray="6 5"></circle>`;
+  }).join("");
+  $("labels").innerHTML = AREAS.map((a,i)=>{
+    const [x,y]=LL(...CENTRE[a.id]), rk=order.indexOf(i)+1, w=a.name.length*7+46;
+    return `<g pointer-events="none" font-family="Jost, Helvetica, Arial, sans-serif"><rect x="${x-w/2}" y="${y-13}" width="${w}" height="26" rx="13" fill="#FFFFFF" stroke="${i===selected?"#1B2333":"#E6E0D2"}" stroke-width="${i===selected?2:1}"></rect>
+      <circle cx="${x-w/2+13}" cy="${y}" r="9" fill="${rk===1?"#8C3034":"#1B2333"}"></circle><text x="${x-w/2+13}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">${rk}</text>
+      <text x="${x-w/2+28}" y="${y+4.5}" font-size="12.5" font-weight="700" fill="#1B2333">${a.name}</text></g>`;
+  }).join("");
+  document.querySelectorAll(".area-shape").forEach(p=>{
+    const pick=()=>{selected=+p.dataset.i; render();};
+    p.addEventListener("click",pick);
+    p.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+  });
+
+  // noise layer
+  $("dots2").innerHTML = !showDots ? "" : PARKS.map(([ar,name,db,ha])=>{
+    const [x,y]=LL(...GEO[name]); const r = ha==null ? 5 : Math.min(11, 4+2*Math.log10(ha+1));
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${noiseCol(db)}" stroke="#FFFFFF" stroke-width="1.6"${ha==null?' stroke-dasharray="3 2"':''}><title>${name}: ${db} dB${ha!=null?", "+ha+" ha":""}</title></circle>`;
+  }).join("");
+  $("layerBtn").setAttribute("aria-pressed", showDots?"true":"false");
+
+  // accessibility
+  const acc = PARKS.filter(p=>p[3]!=null && p[4]!=null).map(p=>({name:p[1],ar:p[0],db:p[2],v:p[4]/p[3]})).sort((a,b)=>b.v-a.v);
+  const lmax=Math.log10(acc[0].v), lmin=Math.log10(acc[acc.length-1].v);
+  const accShow = accAll ? acc : acc.slice(0,6);
+  $("accMore").textContent = accAll ? "Show fewer" : `Show all ${acc.length} parks`;
+  $("access").innerHTML = accShow.map(a=>`<div class="gap"><span class="nm">${a.name}<br><span style="font-weight:400;font-size:13px;color:var(--muted)">${areaName(a.ar)} · ${a.db} dB</span></span>
+    <span class="trk" role="img" aria-label="${Math.round(a.v).toLocaleString("en-IE")} people per hectare"><span style="width:${8+92*(Math.log10(a.v)-lmin)/(lmax-lmin)}%;background:${a.v>10000?"#B4573F":a.v>2000?"#C99A3C":"#1F7556"}"></span></span>
+    <span class="need" style="color:var(--ink)">${Math.round(a.v).toLocaleString("en-IE")}<span style="font-weight:400;font-size:12px;color:var(--muted)"> /ha</span></span></div>`).join("") +
+    `<div class="note">Small inner-city parks like Cabbage Garden and Blessington Basin are shared by over 20,000 people per hectare, so they fill up fast. Bar lengths use a log scale.</div>`;
+
+  // detail
+  const si=selected, sa=AREAS[si], nHere=PARKS.filter(p=>p[0]===sa.id).length;
+  const maxPark=Math.max(...parkPer), maxDens=Math.max(...dens), maxQ=Math.max(...quietPer)||1;
+  $("detail").innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h3>${sa.name}</h3><span class="rank" style="margin:0">Rank ${order.indexOf(si)+1} of 5 · need ${fmt(scores[si])}</span></div>
+    <div class="mets"><div class="metric"><span class="ico" style="background:var(--green-soft)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F7556" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 22v-6"></path><path d="M12 16c-4 0-7-3-7-6.5S8 3 12 2c4 1 7 4 7 7.5S16 16 12 16z"></path></svg></span>
+      <div><div class="v">${fmt(parkPer[si])} ha park per 1,000 people</div><div class="c">city average ${fmt(CITY_PARK_PER_1000)}</div><div class="pbar"><span style="width:${parkPer[si]/maxPark*100}%;background:var(--green)"></span></div></div></div>
+    <div class="metric"><span class="ico" style="background:var(--amber-soft)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A4F08" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="3"></circle><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"></path></svg></span>
+      <div><div class="v">${Math.round(dens[si])} people per hectare</div><div class="c">${sa.pop.toLocaleString("en-IE")} residents</div><div class="pbar"><span style="width:${dens[si]/maxDens*100}%;background:#C99A3C"></span></div></div></div>
+    <div class="metric"><span class="ico" style="background:var(--teal-soft)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E5266" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"></path></svg></span>
+      <div><div class="v">${fmt(quietPer[si])} ha quiet park per 1,000 people</div><div class="c">${nHere} park${nHere===1?"":"s"} in the quiet-area data</div><div class="pbar"><span style="width:${quietPer[si]/maxQ*100}%;background:var(--teal)"></span></div></div></div></div>`;
+
+  // ranking
+  $("ranking").innerHTML = order.map((i,k)=>`<button type="button" class="rk${k===0?" first":""}${i===selected?" sel":""}" data-i="${i}"><span class="n">${k+1}</span><span class="a">${AREAS[i].name}</span><span class="track"><span class="fill" style="width:${Math.max(2,scores[i]*100)}%"></span></span><span class="v">${fmt(scores[i])}</span></button>`).join("");
+  document.querySelectorAll(".rk").forEach(b=>b.addEventListener("click",()=>{selected=+b.dataset.i; render();}));
+
+  // simulator
+  $("simArea").innerHTML = AREAS.map(a=>`<button type="button" data-a="${a.id}" aria-pressed="${simArea===a.id}">${a.name}</button>`).join("");
+  document.querySelectorAll("#simArea button").forEach(b=>b.addEventListener("click",()=>{simArea=b.dataset.a; render();}));
+  const ha=+$("simHa").value, sq=$("simQuiet").checked; $("oSimHa").value=ha+" ha";
+  const ai=AREAS.findIndex(a=>a.id===simArea);
+  const after=measures(thr,phx,{area:simArea,ha,quiet:sq}), sAfter=score(after.M,w);
+  const rB=rankOf(scores,ai), rA=rankOf(sAfter,ai);
+  $("simBefore").textContent="#"+rB; $("simBeforeS").textContent=`need ${fmt(scores[ai])} · ${fmt(parkPer[ai])} ha/1,000`;
+  $("simAfter").textContent="#"+rA; $("simAfterS").textContent=`need ${fmt(sAfter[ai])} · ${fmt(after.parkPer[ai])} ha/1,000`;
+  const newTop=sAfter.indexOf(Math.max(...sAfter));
+  const v=$("simVerdict");
+  if(ha===0){ v.className="verdict meh"; v.textContent="Move the slider to add a park."; }
+  else {
+    const hitsTarget = after.parkPer[ai]>=TARGET_LO;
+    let msg = `A ${ha} ha ${sq?"quiet ":""}park in ${AREAS[ai].name} moves it from #${rB} to #${rA}`;
+    msg += newTop!==ai ? `; ${AREAS[newTop].name} becomes the top priority.` : ", and it stays the top priority.";
+    msg += hitsTarget ? ` It reaches the council’s 2.5 ha target.` : ` Still short of the 2.5 ha target by ${Math.ceil((TARGET_LO-after.parkPer[ai])*AREAS[ai].pop/1000)} ha.`;
+    v.className = "verdict " + (rA>rB || hitsTarget ? "good" : "meh"); v.textContent=msg;
+  }
+
+  // AI budget planner (greedy allocation)
+  const B=+$("budHa").value; $("oBudHa").value=B+" ha";
+  const alloc={}; AREAS.forEach(a=>alloc[a.id]=0);
+  const measuresMulti = ex => {
+    const quiet={}, park={}; AREAS.forEach(a=>{quiet[a.id]=0; park[a.id]=a.park+ex[a.id];});
+    PARKS.forEach(([ar,name,db,ha])=>{ if(ha==null||db>=thr) return; if(name==="Phoenix Park"&&!phx) return; quiet[ar]+=ha; });
+    AREAS.forEach(a=>quiet[a.id]+=ex[a.id]);
+    const pp=AREAS.map(a=>park[a.id]/a.pop*1000), dn=AREAS.map(a=>a.pop/a.land), qp=AREAS.map(a=>quiet[a.id]/a.pop*1000);
+    const n1=minmax(pp).map(v=>1-v), n2=minmax(dn), n3=minmax(qp).map(v=>1-v);
+    return {pp, M:AREAS.map((a,i)=>[n1[i],n2[i],n3[i]])};
+  };
+  let left=B;
+  while(left>=5){
+    const cur=measuresMulti(alloc), sc=score(cur.M,w);
+    const cand=AREAS.map((a,i)=>({i,s:sc[i],below:cur.pp[i]<TARGET_LO})).filter(c=>c.below).sort((x,y)=>y.s-x.s);
+    if(!cand.length) break;
+    alloc[AREAS[cand[0].i].id]+=5; left-=5;
+  }
+  const fin=measuresMulti(alloc), finSc=score(fin.M,w);
+  const meetB=AREAS.filter((a,i)=>parkPer[i]>=TARGET_LO), meetA=AREAS.filter((a,i)=>fin.pp[i]>=TARGET_LO);
+  const popB=meetB.reduce((t,a)=>t+a.pop,0), popA=meetA.reduce((t,a)=>t+a.pop,0), popAll=AREAS.reduce((t,a)=>t+a.pop,0);
+  const used=B-left;
+  const maxA=Math.max(1,...Object.values(alloc));
+  $("budPlan").innerHTML = `<div class="k2">THE AI’S PLAN</div>` + (used===0 ? `<div class="empty">Move the slider to give the AI some land.</div>` :
+    AREAS.map((a,i)=>({a,i,v:alloc[a.id]})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).map(x=>`<div class="gap"><span class="nm">${x.a.name}</span>
+      <span class="trk"><span style="width:${x.v/maxA*100}%;background:var(--green)"></span></span>
+      <span class="need" style="color:var(--ink)">+${x.v} ha</span></div>`).join("")) +
+    (left>=5 && used>0 ? `<div class="note">Every area now meets the 2.5 ha target, so ${left} ha is left over.</div>` : "");
+  $("budImpact").innerHTML = `<div class="k2">IMPACT</div>
+    <div class="imp"><b>${meetB.length} → ${meetA.length}</b><span>of 5 areas meet the 2.5 ha target</span></div>
+    <div class="imp"><b>${Math.round(popB/popAll*100)}% → ${Math.round(popA/popAll*100)}%</b><span>of residents live in an area that meets it (${popA.toLocaleString("en-IE")} people)</span></div>
+    <div class="imp"><b>${AREAS[sc0Top(scores)].name} → ${AREAS[sc0Top(finSc)].name}</b><span>top-priority area before → after</span></div>`;
+
+  // gap to target (park space only, independent of weights)
+  const maxScale=8;
+  $("gaps").innerHTML = AREAS.map((a,i)=>{
+    const cur=parkPer[i], need=Math.max(0,(TARGET_LO-cur)*a.pop/1000);
+    const col = cur<TARGET_LO ? "#B4573F" : "#1F7556";
+    return `<div class="gap"><span class="nm">${a.name}</span>
+      <span class="trk" role="img" aria-label="${fmt(cur)} ha per 1,000 people"><span style="width:${Math.min(100,cur/maxScale*100)}%;background:${col}"></span><i style="left:${TARGET_LO/maxScale*100}%"></i></span>
+      <span class="need${need===0?" ok":""}">${need===0?"✓ meets target":"+"+Math.ceil(need).toLocaleString("en-IE")+" ha"}</span></div>`;
+  }).join("");
+
+  // summary text
+  lastSummary = [
+    `GreenLens QuietGreen Map – scenario summary`,
+    `Weights: park space ${Math.round(w[0]*100)}%, crowding ${Math.round(w[1]*100)}%, quiet parks ${Math.round(w[2]*100)}% · quiet limit ${thr} dB · Phoenix Park ${phx?"counted":"not counted"}`,
+    `Ranking: ` + order.map((i,k)=>`${k+1}. ${AREAS[i].name} (${fmt(scores[i])})`).join(", "),
+    `Robustness: ${AREAS[rt[1]].name} is #1 in ${pct}% of 10,000 random weightings`,
+    ha>0 ? `What-if: +${ha} ha ${sq?"quiet ":""}park in ${AREAS[ai].name} → rank #${rB} to #${rA}` : ``,
+    used>0 ? `AI budget plan (${used} ha): ` + AREAS.filter(a=>alloc[a.id]>0).map(a=>`${a.name} +${alloc[a.id]} ha`).join(", ") + ` → ${meetA.length}/5 areas meet the target` : ``,
+    `Gap to 2.5 ha/1,000 target: ` + AREAS.map((a,i)=>`${a.name} ${parkPer[i]>=TARGET_LO?"met":"+"+Math.ceil((TARGET_LO-parkPer[i])*a.pop/1000)+" ha"}`).join(", "),
+    RATINGS.length ? `Resident ratings collected: ${RATINGS.length}` : ``,
+    `Data: Dublin City Council Parks Strategy; Round 4 Noise Action Plan.`
+  ].filter(Boolean).join("\n");
+
+  // parks
+  const opts=[["all","All areas"],...AREAS.map(a=>[a.id,a.name])];
+  $("filters").innerHTML = opts.map(([val,l])=>`<button type="button" data-f="${val}" aria-pressed="${parkFilter===val}">${l}</button>`).join("");
+  document.querySelectorAll("#filters button").forEach(b=>b.addEventListener("click",()=>{parkFilter=b.dataset.f; render();}));
+  const plist=PARKS.filter(p=>parkFilter==="all"||p[0]===parkFilter).sort((a,b)=>a[2]-b[2]);
+  $("parks").innerHTML = (parksAll ? plist : plist.slice(0,8)).map(p=>parkCard(p,thr,phx)).join("");
+  $("parksMore").hidden = plist.length<=8;
+  $("parksMore").textContent = parksAll ? "Show fewer" : `Show all ${plist.length} parks`;
+
+  renderResident(thr);
+  renderFeedback();
+}
+function parkCard([ar,name,db,ha,pop,cl],thr,phx){
+  let q;
+  if(ha==null) q='<span class="chip q-na">missing data</span>';
+  else if(name==="Phoenix Park" && !phx) q='<span class="chip q-na">not counted (OPW)</span>';
+  else q = db<thr ? '<span class="chip q-yes">quiet</span>' : '<span class="chip q-no">too noisy</span>';
+  if(phx===null && ha!=null) q = db<thr ? '<span class="chip q-yes">quiet</span>' : '<span class="chip q-no">above quiet limit</span>';
+  const pos=Math.min(100,Math.max(0,(db-35)/(60-35)*100));
+  const rs=RATINGS.filter(r=>r.park===name);
+  const star = rs.length ? `<span class="stars">★ ${fmt(rs.reduce((t,r)=>t+(r.c+r.q+r.e)/3,0)/rs.length,1)} <span style="color:var(--muted);font-weight:500">(${rs.length})</span></span>` : "";
+  return `<article class="park">
+    <div><div class="nm">${name}</div><div class="ar">${areaName(ar)}</div></div>
+    <div class="stats"><div><b>${db} dB</b>noise</div><div><b>${ha??"–"}</b>hectares</div><div><b>${pop!=null?Math.round(pop/1000)+"k":"–"}</b>within 1 km</div></div>
+    <div class="db" aria-hidden="true"><i style="left:calc(${pos}% - 2px)"></i></div>
+    <div class="chips">${q}${cl!=null?`<span class="chip t${cl}">${TYPES[cl]}</span>`:""}</div>
+    ${star}
+  </article>`;
+}
+function renderResident(thr){
+  $("resPick").innerHTML = AREAS.map(a=>`<button type="button" data-a="${a.id}" aria-pressed="${resArea===a.id}"><b>${a.name}</b><span>${a.eg}</span></button>`).join("");
+  document.querySelectorAll("#resPick button").forEach(b=>b.addEventListener("click",()=>{resArea=b.dataset.a; render();}));
+  if(!resArea){ $("resOut").innerHTML=""; return; }
+  const mine=PARKS.filter(p=>p[0]===resArea);
+  const near=PARKS.filter(p=>NEIGHB[resArea].includes(p[0]));
+  const quietest=[...mine].sort((a,b)=>a[2]-b[2])[0];
+  const biggest=[...mine].filter(p=>p[3]!=null).sort((a,b)=>b[3]-a[3])[0];
+  const calmNear=[...near].sort((a,b)=>a[2]-b[2])[0];
+  const box=(l,p,extra)=>p?`<div class="b"><div class="l">${l}</div><div class="n">${p[1]}</div><div class="s">${p[2]} dB · ${p[3]!=null?p[3]+" ha":"size unknown"}${extra?" · "+extra:""}</div></div>`:"";
+  $("resOut").innerHTML = `
+    <div class="best">${box("QUIETEST IN YOUR AREA",quietest)}${box("BIGGEST IN YOUR AREA",biggest)}${box("CALMEST NEARBY",calmNear,areaName(calmNear[0]))}</div>
+    <h3 style="margin:0 0 12px">All quiet-area parks in ${areaName(resArea)}</h3>
+    <div class="parks">${mine.sort((a,b)=>a[2]-b[2]).map(p=>parkCard(p,thr,null)).join("")}</div>
+    <div class="note">Only parks in the council’s quiet-area study are listed, so your local park may be missing. Lower dB means calmer; Dublin treats parks under 55 dB as quiet.</div>`;
+}
+
+// ---------- Google Maps ----------
+const LOCAL = ["localhost","127.0.0.1",""].includes(location.hostname) || location.protocol==="file:";
+const gq = q => encodeURIComponent(q);
+const gEmbed = q => `https://www.google.com/maps?q=${gq(q)}&output=embed`;
+const gLink = q => `https://www.google.com/maps/search/?api=1&query=${gq(q)}`;
+function parkQuery(name){ return name==="North Bull Island" ? "North Bull Island, Dublin" : name.replace(" (Le Fanu Park)","") + ", Dublin, Ireland"; }
+function initGmap(){
+  const sel=$("gmapPick");
+  sel.innerHTML = '<option value="">All parks in Dublin</option>' + AREAS.map(a=>`<optgroup label="${a.name}">${PARKS.filter(p=>p[0]===a.id).map(p=>`<option value="${p[1]}">${p[1]}</option>`).join("")}</optgroup>`).join("");
+  const draw=()=>{
+    const v=sel.value, q = v ? parkQuery(v) : "parks in Dublin City, Ireland";
+    if(LOCAL){
+      $("gmapBox").innerHTML = `<iframe title="Google Map: ${v||"parks in Dublin"}" src="${gEmbed(q)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;
+    } else {
+      $("gmapBox").innerHTML = `<div class="gfall">
+        <a class="btn primary gbtn" href="${gLink(q)}" target="_blank" rel="noopener">Open ${v||"Dublin’s parks"} in Google Maps ↗</a>
+        <div class="glinks">${PARKS.map(p=>`<a href="${gLink(parkQuery(p[1]))}" target="_blank" rel="noopener"><span style="width:9px;height:9px;border-radius:50%;background:${noiseCol(p[2])}"></span>${p[1]}</a>`).join("")}</div>
+      </div>`;
+    }
+  };
+  sel.addEventListener("change",draw); draw();
+}
+initGmap();
+
+// ---------- resident feedback ----------
+function renderFeedback(){
+  const sel=$("fbPark");
+  if(!sel.options.length){
+    sel.innerHTML = '<option value="">Choose a park…</option>' + AREAS.map(a=>`<optgroup label="${a.name}">${PARKS.filter(p=>p[0]===a.id).map(p=>`<option>${p[1]}</option>`).join("")}</optgroup>`).join("");
+    document.querySelectorAll(".rate .btns").forEach(g=>{
+      g.innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-label="${n} out of 5" aria-pressed="false">${n}</button>`).join("");
+      g.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{fbPick[g.dataset.k]=+b.dataset.n; paintPick();}));
+    });
+    sel.addEventListener("change",paintPick);
+  }
+  $("fbMode").textContent = ratingsShared ? "Average ratings out of 5 · shared live with everyone using this page." : "Average ratings out of 5 · saved on this device.";
+  const by={};
+  RATINGS.forEach(r=>{(by[r.park]=by[r.park]||[]).push(r);});
+  const rows=Object.entries(by).map(([park,rs])=>{
+    const avg=k=>rs.reduce((t,r)=>t+r[k],0)/rs.length;
+    return {park,n:rs.length,c:avg("c"),q:avg("q"),e:avg("e")};
+  }).sort((a,b)=>(b.c+b.q+b.e)-(a.c+a.q+a.e));
+  $("fbList").innerHTML = rows.length ? `<div class="row h"><span>PARK</span><span>COMFORT</span><span>QUIET</span><span>ENJOY</span><span>N</span></div>` +
+    rows.map(r=>`<div class="row"><span>${r.park}</span><span>${fmt(r.c,1)}</span><span>${fmt(r.q,1)}</span><span>${fmt(r.e,1)}</span><span>${r.n}</span></div>`).join("")
+    : `<div class="empty">No ratings yet. Be the first to rate a park.</div>`;
+}
+function paintPick(){
+  document.querySelectorAll(".rate .btns").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", +b.dataset.n===fbPick[g.dataset.k] ? "true":"false")));
+  $("fbSend").disabled = !($("fbPark").value && fbPick.c && fbPick.q && fbPick.e);
+}
+function loadLocal(){ try{ return JSON.parse(localStorage.getItem("gl_ratings")||"[]"); }catch(e){ return []; } }
+function saveLocal(list){ try{ localStorage.setItem("gl_ratings", JSON.stringify(list)); }catch(e){} }
+const clean = r => ({park:String(r.park||"").slice(0,80), c:+r.c, q:+r.q, e:+r.e})
+const validR = r => PARKS.some(p=>p[1]===r.park) && [r.c,r.q,r.e].every(v=>Number.isInteger(v)&&v>=1&&v<=5);
+$("fbSend").addEventListener("click", async ()=>{
+  const rec={park:$("fbPark").value, c:fbPick.c, q:fbPick.q, e:fbPick.e, at:new Date().toISOString()};
+  $("fbSend").disabled=true;
+  if(dbRef){
+    try{ await dbRef.collection("ratings").add(rec); $("fbStatus").textContent="Thanks! Your rating is shared."; }
+    catch(err){
+      const local=loadLocal(); local.push(rec); saveLocal(local);
+      if(!ratingsShared){ RATINGS=local.map(clean).filter(validR); }
+      $("fbStatus").textContent = err && err.code==="quota_exceeded" ? "The shared store is full; saved on this device instead." : "Couldn’t share it, so it’s saved on this device.";
+      render();
+    }
+  } else {
+    const local=loadLocal(); local.push(rec); saveLocal(local);
+    RATINGS=local.map(clean).filter(validR);
+    $("fbStatus").textContent="Thanks! Saved on this device.";
+    render();
+  }
+  fbPick={c:0,q:0,e:0}; $("fbPark").value=""; paintPick();
+  setTimeout(()=>$("fbStatus").textContent="",4000);
+});
+RATINGS = loadLocal().map(clean).filter(validR);
+(async()=>{
+  try{
+    const db = await claude.use("db");
+    if(!db) return;
+    dbRef=db;
+    const timer=setTimeout(()=>{ if(!ratingsShared) $("fbMode").textContent="Shared ratings can’t be reached yet; showing this device’s ratings."; },10000);
+    db.collection("ratings").limit(1000).onSnapshot(snap=>{
+      if(!snap.metadata.fromCache) clearTimeout(timer);
+      ratingsShared=true;
+      RATINGS = snap.docs.map(d=>clean(d.data()||{})).filter(validR);
+      render();
+    }, ()=>{ clearTimeout(timer); dbRef=null; ratingsShared=false; RATINGS=loadLocal().map(clean).filter(validR); render(); });
+  }catch(e){}
+})();
+
+// ---------- present mode ----------
+let tourI=0;
+function flash(el){ if(!el) return; el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); el.scrollIntoView({behavior:"smooth",block:"center"}); }
+function setWeights(a,b,c){ els.w1.value=a; els.w2.value=b; els.w3.value=c; }
+function resetAll(){ setWeights(50,50,50); els.thr.value=55; els.phx.checked=false; showTab("planner"); }
+function current(){
+  const {w}=weights(); const thr=+els.thr.value, phx=els.phx.checked;
+  const m=measures(thr,phx); const sc=score(m.M,w); return {m,sc,thr,phx,w};
+}
+const STEPS = [
+  {t:"The problem", go(){ resetAll(); selected=2; render(); flash(document.querySelector(".mapgrid")); },
+   b(){ const {m}=current(); return {big:fmt(m.parkPer[2])+" ha", p:`of park per 1,000 people in Central Dublin. The council’s target is 2.5–3.6 ha, and the city average is ${fmt(CITY_PARK_PER_1000)}.`}; }},
+  {t:"What the AI finds", go(){ resetAll(); render(); flash($("answerBox")); },
+   b(){ const {sc}=current(); const top=sc.indexOf(Math.max(...sc)); const pct=Math.round(Math.max(...lastRob));
+        return {big:AREAS[top].name, p:`is the top priority. Rerunning the score with 10,000 random weightings, it stays #1 in ${pct}% of runs.`}; }},
+  {t:"Does one data choice change it?", go(){ resetAll(); els.phx.checked=true; render(); flash(document.querySelector(".mapgrid")); },
+   b(){ const {sc}=current(); return {big:`Central → #${rankOf(sc,2)}`, p:"when Phoenix Park (run by the OPW, not the council) is counted. That’s why every data rule in GreenLens is visible and switchable."}; }},
+  {t:"What should a planner do?", go(){ resetAll(); simArea="C"; $("simHa").value=20; $("simQuiet").checked=true; render(); flash($("simWrap")); },
+   b(){ const {m}=current(); const need=Math.ceil((TARGET_LO-m.parkPer[2])*AREAS[2].pop/1000);
+        return {big:`+${need} ha`, p:"of new park would bring Central up to the 2.5 ha target. The what-if simulator tests any new park before it’s built."}; }},
+  {t:"Responsible design", go(){ resetAll(); render(); flash($("respCard")); },
+   b(){ return {big:"€10k–€25k", p:"to build and deploy, plus €0–€5k a year for data. Each risk (data gaps, bias, privacy, over-claiming) maps to a safeguard in the tool."}; }},
+  {t:"Residents have a voice", go(){ resetAll(); showTab("resident"); render(); flash(document.querySelector(".fb")); },
+   b(){ return {big: RATINGS.length ? `${RATINGS.length} rating${RATINGS.length===1?"":"s"}` : "Rate a park", p: RATINGS.length ? "collected so far on comfort, quietness and enjoyment, adding what the numbers miss." : "Visitors can rate parks for comfort, quietness and enjoyment, adding what the numbers miss."}; }},
+];
+function paintTour(){
+  const st=STEPS[tourI], body=st.b();
+  $("tour").innerHTML = `<button type="button" class="x" id="tourX" aria-label="Close presentation">×</button>
+    <div class="step">STEP ${tourI+1} OF ${STEPS.length}</div><h3 id="tourTitle">${st.t}</h3>
+    <div class="big">${body.big}</div><p>${body.p}</p>
+    <div class="dots" aria-hidden="true">${STEPS.map((_,i)=>`<span class="${i<=tourI?"on":""}"></span>`).join("")}</div>
+    <div class="nav"><button type="button" id="tourBack" ${tourI===0?"disabled":""}>Back</button><button type="button" class="next" id="tourNext">${tourI===STEPS.length-1?"Finish":"Next"}</button></div>
+    <div class="keys">Use ← → keys · Esc to close</div>`;
+  $("tourX").onclick=closeTour; $("tourBack").onclick=()=>goTour(tourI-1); $("tourNext").onclick=()=> tourI===STEPS.length-1 ? closeTour() : goTour(tourI+1);
+}
+function goTour(i){ tourI=Math.max(0,Math.min(STEPS.length-1,i)); STEPS[tourI].go(); paintTour(); $("tourNext").focus(); }
+function openTour(){ $("tour").hidden=false; goTour(0); }
+function closeTour(){ $("tour").hidden=true; resetAll(); render(); $("presentBtn").focus(); }
+$("presentBtn").addEventListener("click",openTour);
+document.addEventListener("keydown",e=>{
+  if($("tour").hidden) return;
+  if(e.key==="ArrowRight"){ e.preventDefault(); if(tourI<STEPS.length-1) goTour(tourI+1); }
+  else if(e.key==="ArrowLeft"){ e.preventDefault(); goTour(tourI-1); }
+  else if(e.key==="Escape"){ closeTour(); }
+});
+
+// tabs
+function showTab(t){
+  ["planner","resident"].forEach(x=>{
+    $(x).hidden = x!==t;
+    $("tab-"+x).setAttribute("aria-selected", x===t ? "true":"false");
+  });
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{showTab(a.dataset.go);}));
+function fromHash(){ const h=location.hash.replace("#",""); showTab(h==="resident"?"resident":"planner"); }
+window.addEventListener("hashchange",fromHash);
+
+Object.values(els).forEach(e=>e.addEventListener("input",render));
+$("simHa").addEventListener("input",render);
+$("budHa").addEventListener("input",render);
+$("layerBtn").addEventListener("click",()=>{showDots=!showDots; render();});
+$("accMore").addEventListener("click",()=>{accAll=!accAll; render();});
+$("parksMore").addEventListener("click",()=>{parksAll=!parksAll; render();});
+$("toTop").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+window.addEventListener("scroll",()=>$("toTop").classList.toggle("show", window.scrollY>700),{passive:true});
+document.querySelectorAll('.jump a[href="#how"]').forEach(a=>a.addEventListener("click",()=>{document.querySelector("details.howd").open=true;})); $("simQuiet").addEventListener("change",render);
+document.querySelectorAll(".presets button").forEach(b=>b.addEventListener("click",()=>{
+  const [a,c,d]=b.dataset.p.split(","); els.w1.value=a; els.w2.value=c; els.w3.value=d; render();
+}));
+$("copyBtn").addEventListener("click",async()=>{
+  try{ await navigator.clipboard.writeText(lastSummary); $("copied").textContent="Copied – paste it into your report."; }
+  catch(e){ $("copied").textContent="Copy blocked by your browser."; }
+  setTimeout(()=>$("copied").textContent="",3500);
+});
+fromHash();
+render();
+</script>
+</body>
+</html>
